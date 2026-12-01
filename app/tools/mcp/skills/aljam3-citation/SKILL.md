@@ -19,6 +19,7 @@ Skip this step for an open question.
 ## 2. Search
 
 - Use short Arabic terms. Wrap a phrase in double quotes to match it exactly.
+- Search ignores vowel marks (tashkeel): `امرأة ينكحها` matches `امْرَأَةٍ يَنْكِحُهَا`. Do not strip them from a query yourself.
 - Read the excerpts to pick candidates. `excerpt_truncated: true` means the excerpt stops before the page does.
 - If the first page of results does not settle the question, follow `pagination.next_page`. An empty page can happen while the index catches up; try the next one before concluding there is nothing.
 - The same work often appears in several libraries as different files with different page numbering. Pick one and cite the file you actually read.
