@@ -20,6 +20,30 @@ class McpEndpointTest < ApplicationTest
     end
   end
 
+  test "discovers the stateless 2026-07-28 lifecycle" do
+    mcp_post("server/discover")
+
+    assert_response :ok
+    assert_includes response.parsed_body.dig("result", "supportedVersions"), "2026-07-28"
+  end
+
+  test "serves the citation skill with a verifiable digest" do
+    uri = "skill://aljam3-citation/SKILL.md"
+    content = Rails.root.join("app/tools/mcp/skills/aljam3-citation/SKILL.md").read
+
+    mcp_post("initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "Test", version: "1" } })
+    assert response.parsed_body.dig("result", "capabilities", "extensions").key?("io.modelcontextprotocol/skills")
+
+    mcp_post("skills/list")
+    skill = response.parsed_body.dig("result", "skills").sole
+    assert_equal uri, skill["uri"]
+    assert_equal "aljam3-citation", skill.dig("frontmatter", "name")
+    assert_equal [ { "uri" => uri, "digest" => "sha256:#{Digest::SHA256.hexdigest(content)}", "size" => content.bytesize } ], skill["resources"]
+
+    mcp_post("resources/read", params: { uri: })
+    assert_equal content, response.parsed_body.dig("result", "contents").sole["text"]
+  end
+
   test "discovers bounded read-only tools" do
     mcp_post
     tools = response.parsed_body.dig("result", "tools")

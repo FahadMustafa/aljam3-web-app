@@ -43,9 +43,11 @@ module Mcp
       )
     ].freeze
 
+    SKILLS = MCP::Skill.from_directory(File.expand_path("skills", __dir__)).freeze
+
     def self.build(url_base:)
       MCP::Server.new(
-        name: "aljam3", tools: TOOLS, server_context: { url_base: },
+        name: "aljam3", tools: TOOLS, skills: SKILLS, server_context: { url_base: },
         instructions: "Aljam3 is a library for Sharia study. Find books and passages, read the surrounding pages, and cite the returned sources. Distinguish the author's words from your explanation. Search excerpts are discovery aids, not complete evidence. Do not invent edition details, printed page numbers, hadith grades, or scholarly consensus that the returned sources do not establish."
       )
     end
